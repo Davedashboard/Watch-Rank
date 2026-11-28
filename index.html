@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Watch Rank</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly parent-to-parent, quick verdicts, no lecturing
+   IDEA: the Instagram tier-list board — coloured tier rows S to F
+   PICTURE: a huge tier badge + verdict card that is the answer
+   COLOUR and TYPE: classic tier-maker rainbow on deep ink / warm white; Fredoka + Nunito
+   LAYOUT: search on top, result card, then the full board */
+:root{color-scheme:light dark;--bg:light-dark(#fffaf3,#16131d);--card:light-dark(#fff,#221e2b);--ink:light-dark(#1d1a24,#f5f1fa);--mute:light-dark(#6a6474,#a9a2b5);--line:light-dark(#ece4d8,#332d3e);
+--S:#ff6b6b;--A:#ffa94d;--B:#ffd43b;--C:#c0eb75;--D:#74c0fc;--F:#b197fc}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.tier,.big{font-family:Fredoka,Nunito,sans-serif}
+.band{padding:clamp(22px,4vw,48px) max(5vw,16px);max-width:1000px;margin:0 auto}
+.stripe{display:flex;height:10px}.stripe i{flex:1}
+h1{font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0 0 6px;text-wrap:balance}
+.sub{color:var(--mute);margin:0 0 18px;max-width:60ch}
+form{display:flex;gap:8px;position:relative}
+input{flex:1;font:inherit;font-size:18px;padding:14px 16px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);min-height:52px}
+input:focus{outline:none;border-color:var(--S)}
+button{font:700 16px Nunito,sans-serif;border:0;border-radius:14px;padding:0 20px;min-height:48px;background:var(--ink);color:var(--bg);cursor:pointer}
+button:focus-visible,.chip:focus-visible{outline:3px solid var(--A);outline-offset:2px}
+.sugg{position:absolute;top:58px;left:0;right:0;background:var(--card);border:2px solid var(--line);border-radius:14px;z-index:5;overflow:hidden;display:none}
+.sugg button{display:flex;justify-content:space-between;width:100%;background:none;color:var(--ink);border-radius:0;text-align:left;font-weight:600;padding:10px 16px}
+.sugg button:hover,.sugg button.on{background:var(--line)}
+.mini{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;color:#1d1a24;font:700 15px Fredoka,sans-serif;flex:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:6px 14px;min-height:40px;font-weight:600}
+.result{margin-top:22px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(16px,3vw,28px);background:var(--card);border-radius:22px;padding:clamp(16px,3vw,28px);border:2px solid var(--line);align-items:start;animation:pop .35s ease}
+@keyframes pop{from{transform:scale(.97);opacity:0}}
+@media(prefers-reduced-motion:reduce){.result{animation:none}}
+.big{width:clamp(110px,22vw,170px);aspect-ratio:1;border-radius:26px;display:grid;place-items:center;font-size:clamp(70px,15vw,120px);font-weight:700;color:#1d1a24;box-shadow:inset 0 -10px 0 rgba(0,0,0,.12)}
+.result h2{font-size:clamp(26px,4vw,34px);line-height:1.1;margin:0 0 6px}
+.verdict{display:inline-block;font-weight:800;padding:4px 12px;border-radius:99px;margin-bottom:10px}
+.facts{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--mute);font-size:15px;margin:10px 0 0}
+.facts b{color:var(--ink)}
+.why{margin:0;max-width:62ch}
+.tip{margin:10px 0 0;font-size:15px;color:var(--mute)}
+.quiz label{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.quiz input{flex:none;width:22px;height:22px;min-height:0;accent-color:var(--S)}
+.quiz .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.board{margin-top:8px;border-radius:18px;overflow:hidden;border:2px solid var(--line)}
+.trow{display:grid;grid-template-columns:84px minmax(0,1fr);border-top:2px solid var(--line);background:var(--card)}
+.trow:first-child{border-top:0}
+.tier{display:grid;place-items:center;font-size:40px;font-weight:700;color:#1d1a24;padding:10px 4px;text-align:center;line-height:1}
+.tier small{display:block;font:800 11px Nunito,sans-serif;margin-top:4px}
+.shows{display:flex;flex-wrap:wrap;gap:6px;padding:10px;align-content:center}
+.shows button{background:var(--bg);color:var(--ink);border:1px solid var(--line);font-weight:600;font-size:14px;padding:6px 11px;min-height:36px;border-radius:10px}
+.shows button:hover{border-color:var(--ink)}
+h2.sec{font-size:28px;margin:0 0 4px}
+.note{font-size:13px;color:var(--mute);margin-top:14px;max-width:70ch}
+@media(max-width:600px){.result{grid-template-columns:1fr}.big{width:100px;font-size:64px;border-radius:20px}.trow{grid-template-columns:62px minmax(0,1fr)}.tier{font-size:30px}form button{padding:0 14px}}
+</style>
+</head>
+<body>
+<div class="stripe"><i style="background:var(--S)"></i><i style="background:var(--A)"></i><i style="background:var(--B)"></i><i style="background:var(--C)"></i><i style="background:var(--D)"></i><i style="background:var(--F)"></i></div>
+<section class="band">
+  <h1>Watch Rank</h1>
+  <p class="sub">Type a show your kids watch to see its tier, S to F, and whether it's worth putting on.</p>
+  <form id="f" autocomplete="off">
+    <input id="q" type="search" placeholder="e.g. Bluey, Paw Patrol, Cocomelon" aria-label="Show name">
+    <button type="submit">Rate it</button>
+    <div class="sugg" id="sugg" role="listbox"></div>
+  </form>
+  <div class="chips" id="chips"></div>
+  <div id="out"></div>
+</section>
+<section class="band" style="padding-top:0">
+  <h2 class="sec">The full tier list</h2>
+  <p class="sub" style="margin-bottom:12px">Tap any show for the details.</p>
+  <div class="board" id="board"></div>
+  <p class="note">Tiers combine what parent tier lists, child-development writers and low-stimulation guides tend to agree on: how fast it's cut, how loud and bright it is, whether there's a real story, and what it teaches. They're opinions, not medical advice. A D-tier show now and then is fine. It's the daily diet that matters.</p>
+</section>
+<script>
+{
+const T={S:{n:'Superb',v:'Brilliant — put it on',c:'var(--S)'},A:{n:'Great',v:'Great choice',c:'var(--A)'},B:{n:'Good',v:'Fine, no worries',c:'var(--B)'},C:{n:'Okay',v:'Okay in moderation',c:'var(--C)'},D:{n:'Meh',v:'Limit it',c:'var(--D)'},F:{n:'Avoid',v:'Best avoided',c:'var(--F)'}};
+// [name, tier, ages, stimulation, why, aliases]
+const S=[
+['Bluey','S','2–8','Low','Slow, gentle pacing and stories about imaginative play, family and feelings. Parents enjoy it too, which helps if you watch together.','blue'],
+['Hey Duggee','S','2–6','Low–Med','Clever, warm and genuinely funny, with a calm narrator and a clear story in every short episode.','duggee,hey dugee'],
+['Puffin Rock','S','1–5','Low','Soft colours, a soothing narrator and real nature facts. One of the calmest shows you can put on.',''],
+['Sarah & Duck','S','2–5','Low','Quiet, whimsical and unhurried, with lots of room for kids to think.','sarah and duck'],
+['Trash Truck','S','2–6','Low','Slow, sweet friendship stories with muted colours and gentle music.',''],
+['Ms Rachel','S','0–3','Low','Built on speech-therapy techniques: slow speech, pauses for the child to answer, signing and songs. Excellent for toddlers learning to talk.','miss rachel,songs for littles,ms. rachel'],
+['Stillwater','S','4–9','Low','Calm, thoughtful stories about mindfulness and dealing with big feelings.',''],
+['Mister Rogers','S','2–6','Low','The original slow, kind, feelings-first show. Still holds up.','mr rogers,mister rogers neighborhood'],
+['Clangers','A','2–6','Low','Gentle stop-motion with a soothing narrator and lots of curiosity.',''],
+['Numberblocks','A','3–7','Med','Brilliant for early maths, with each number shown as a character you can count.','number blocks'],
+['Alphablocks','A','3–6','Med','Teaches phonics in a fun way. A bit livelier than Numberblocks but very well made.','alpha blocks'],
+['Something Special','A','1–5','Low','Mr Tumble uses Makaton signing, clear speech and an inclusive cast. Lovely for language.','mr tumble,justin'],
+['Daniel Tiger','A','2–5','Low','Short, catchy songs that teach kids how to handle feelings and everyday situations.','daniel tigers neighborhood'],
+['Sesame Street','A','2–6','Med','Decades of research behind it. Letters, numbers and kindness, with a good mix of puppets and real life.',''],
+['Blue\'s Clues','A','2–5','Low','Designed to pause and let kids answer, so it gets them thinking rather than just watching.','blues clues,blue clues,blues clues and you'],
+['Octonauts','A','3–8','Med','Adventure with real ocean science in every episode. More action, but with a purpose.',''],
+['Shaun the Sheep','A','3–10','Med','Wordless slapstick from Aardman. Very funny, clever and well made.','shaun'],
+['Timmy Time','A','2–5','Low','Shaun the Sheep for little ones: gentle stories about sharing and friendship.',''],
+['Charlie and Lola','A','3–7','Low','Charming, beautifully drawn sibling stories with a calm pace.','charlie & lola'],
+['Moominvalley','A','5–10','Low','Atmospheric and thoughtful, with gentle adventures and big themes.','moomins'],
+['Curious George','A','2–6','Low','Problem-solving and gentle science through a curious monkey.',''],
+['Wild Kratts','A','5–10','Med','Energetic but packed with real animal science.',''],
+['StoryBots','A','3–8','Med','Funny answers to kids\' big questions. A bit fast, but full of good facts.','ask the storybots'],
+['Waffles + Mochi','A','4–9','Med','Cooking and food from around the world. Fun, and it gets kids interested in trying things.','waffles and mochi'],
+['Molly of Denali','A','4–8','Low','Warm adventures that teach reading charts, maps and information.',''],
+['JoJo & Gran Gran','A','3–6','Low','A gentle, loving show about a girl and her grandmother exploring the world.','jojo and gran gran'],
+['Hilda','A','7–12','Med','Gorgeous art, real emotional depth and adventure for older kids.',''],
+['Magic School Bus','A','5–10','Med','The classic science field-trip show. Still great.','the magic school bus'],
+['Odd Squad','A','5–10','Med','Silly live-action maths adventures that really do teach maths.',''],
+['Pingu','B','2–7','Med','Classic claymation with no words. A bit cheeky, but harmless fun.',''],
+['Bing','B','2–5','Low','Calm and relatable toddler situations. Bing\'s whining annoys some parents, but Flop\'s patient parenting is lovely.',''],
+['Ben and Holly','B','3–7','Med','Funny and imaginative, with a few bickering characters. Fine.','ben & holly,ben and hollys little kingdom'],
+['Go Jetters','B','3–7','Med','Lively, but you learn real geography along the way.','go jetters'],
+['In the Night Garden','B','0–3','Low','Very calm and good for winding down. There\'s not much story or language, though.','night garden,igglepiggle'],
+['Teletubbies','B','0–3','Low','Slow and repetitive in the way babies like. Not much learning for older toddlers.',''],
+['Twirlywoos','B','1–4','Low','Gentle, curious and wordless. Pleasant but slight.',''],
+['Postman Pat','B','2–5','Low','Old-school, slow and harmless.',''],
+['Thomas & Friends (classic)','B','2–6','Low','The older narrated episodes are slow and gentle. See All Engines Go for the newer version.','thomas the tank engine,thomas and friends,thomas'],
+['Peter Rabbit','B','3–7','Med','Nice adventures with a bit more action. Fine.',''],
+['Pocoyo','B','1–4','Low','Simple, bright and gentle, with clear narration.',''],
+['Maisy','B','1–3','Low','Very simple and calm for the smallest viewers.',''],
+['Doc McStuffins','B','3–6','Med','Caring, problem-solving stories. Takes the fear out of doctor visits.','doc mcstuffins'],
+['Super Simple Songs','B','0–4','Med','Much slower and calmer than most YouTube nursery rhyme channels. A decent pick if you need songs.',''],
+['Clifford','B','2–5','Low','Simple, kind stories about a big red dog.','clifford the big red dog'],
+['Andy\'s Adventures','B','3–7','Med','Fun facts about dinosaurs and animals with a likeable presenter.','andys dinosaur adventures,andys wild adventures'],
+['Peppa Pig','C','2–5','Med','Kids love it, but the characters can be rude (especially to Daddy Pig) and some parents notice copying of the attitude. Fine in small doses.','peppa'],
+['Bubble Guppies','C','2–5','High','Bright and busy, with constant songs. Some learning, but fairly overstimulating.',''],
+['Fireman Sam','C','3–6','Med','Fine for safety messages, but newer series are louder and more action-driven.',''],
+['Mickey Mouse Clubhouse','C','2–5','Med','Some problem-solving, but repetitive and very bright.','mickey mouse funhouse,mickey'],
+['Gabby\'s Dollhouse','C','3–7','Med','Imaginative, but it\'s also heavily linked to toy sales.','gabbys dollhouse'],
+['Dora the Explorer','C','2–5','Med','Talks to kids and teaches a bit of Spanish, but it\'s shouty and repetitive.','dora'],
+['Thomas: All Engines Go','C','3–6','High','Much faster, louder and flashier than the classic series.','all engines go'],
+['Robocar Poli','C','3–6','Med','Some road safety messages, but noisy and action-led.',''],
+['Paw Patrol','D','3–6','High','Fast and loud, with tidy endings that are mostly there to sell toys. Lots of kids love it, but keep it occasional.','paw patrol,paw patrol the movie'],
+['PJ Masks','D','3–6','High','Neon night-time action with quick cuts. Very stimulating for little ones.',''],
+['Spidey and His Amazing Friends','D','3–6','High','Superhero action with fast pacing and bright colours. Pretty hyper.','spidey'],
+['SpongeBob','D','6+','High','Chaotic and frantic. A doctor\'s widely shared ranking gave it 2/10 for little kids. Fine for older children.','spongebob squarepants,sponge bob'],
+['Blippi','D','2–5','High','Hyper, loud and fast-cut, and some of it is close to advertising. Ms Rachel is a much better choice.',''],
+['Masha and the Bear','D','3–7','High','Funny animation, but Masha is a whirlwind of bad behaviour that kids copy, and it\'s very fast.','masha'],
+['Cocomelon Lane','D','2–4','Med','Calmer and more story-driven than the YouTube original. Still a step up from F.',''],
+['Super Wings','D','3–6','High','Loud transforming planes. Mostly a toy commercial.',''],
+['Gecko\'s Garage','D','2–5','High','Bright, repetitive YouTube vehicle content.','geckos garage'],
+['Grizzy & the Lemmings','D','4+','High','Non-stop manic slapstick.','grizzy and the lemmings'],
+['Hey Bear Sensory','D','0–2','High','Flashing shapes and music for babies. Bad for little brains despite the "sensory" label.','hey bear'],
+['Cocomelon','F','0–3','Very high','Scene cuts every 1–3 seconds, neon colours and non-stop songs. Often described as the slot machine of toddler TV, and a doctor\'s viral ranking gave it 1/10. Linked to meltdowns when it\'s switched off.','coco melon,cocomelon nursery rhymes'],
+['Little Baby Bum','F','0–3','Very high','Endless bright 3D nursery rhymes with no story. Same problem as Cocomelon.','lbb'],
+['ChuChu TV','F','0–4','Very high','Very fast, loud and bright nursery rhymes from YouTube.','chuchu,chu chu tv'],
+['Baby Shark / Pinkfong','F','0–4','Very high','Earworm songs, flashing visuals and no real content.','baby shark,pinkfong'],
+['Ryan\'s World','F','3–8','Very high','Basically toy unboxing and adverts presented as a show.','ryans world,ryan toys review,ryans toys review'],
+['Morphle','F','1–4','Very high','Repetitive, fast YouTube animation built to keep kids clicking.',''],
+['Kids unboxing videos','F','2+','Very high','Advertising dressed up as entertainment, built to make kids want stuff.','unboxing,toy unboxing'],
+];
+const norm=s=>s.toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]/g,'');
+const keys=S.map(s=>[s[0],...(s[5]?s[5].split(','):[])].map(norm));
+const lev=(a,b)=>{const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]};
+function score(q,i){const n=norm(q);if(!n)return 99;let best=99;for(const k of keys[i]){if(k===n)return 0;if(k.startsWith(n)||n.startsWith(k))best=Math.min(best,1);else if(k.includes(n)&&n.length>2)best=Math.min(best,2);else{const l=lev(n,k);if(l<=Math.max(1,Math.floor(k.length/4)))best=Math.min(best,2+l)}}return best}
+function matches(q){return S.map((s,i)=>[score(q,i),i]).filter(x=>x[0]<6).sort((a,b)=>a[0]-b[0]).map(x=>x[1])}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const out=document.getElementById('out'),q=document.getElementById('q'),sugg=document.getElementById('sugg');
+function show(i){const [n,t,age,stim,why]=S[i],x=T[t];
+out.innerHTML=`<div class="result"><div class="big" style="background:${x.c}">${t}</div><div><h2>${esc(n)}</h2><span class="verdict" style="background:${x.c};color:#1d1a24">${x.v}</span><p class="why">${esc(why)}</p><div class="facts"><span>Tier <b>${t} · ${x.n}</b></span><span>Best for ages <b>${age}</b></span><span>Stimulation <b>${stim}</b></span></div></div></div>`;
+try{localStorage.setItem('kst-last',n)}catch(e){}}
+function unknown(name){out.innerHTML=`<div class="result" style="grid-template-columns:1fr"><div class="quiz"><h2>"${esc(name)}" isn't on the list yet</h2><p class="why">Answer four quick questions and you'll get an estimated tier.</p>
+<label><input type="checkbox" data-w="-2"> Scenes change every couple of seconds</label>
+<label><input type="checkbox" data-w="-1"> Neon, very saturated colours</label>
+<label><input type="checkbox" data-w="-1"> Constant music or songs with no breaks</label>
+<label><input type="checkbox" data-w="-1"> Feels like it's mainly selling toys</label>
+<label><input type="checkbox" data-w="2"> Each episode has a real story or lesson</label>
+<label><input type="checkbox" data-w="1"> Calm voices and quiet moments</label>
+<label><input type="checkbox" data-w="1"> You'd happily sit and watch it too</label>
+<div class="row"><button type="button" id="est">Estimate tier</button></div><div id="estout"></div></div></div>`;
+document.getElementById('est').onclick=()=>{let s=0;out.querySelectorAll('input[data-w]').forEach(c=>{if(c.checked)s+=+c.dataset.w});
+const t=s>=4?'S':s>=3?'A':s>=1?'B':s>=0?'C':s>=-2?'D':'F',x=T[t];
+document.getElementById('estout').innerHTML=`<div style="display:flex;gap:14px;align-items:center;margin-top:14px"><div class="big" style="background:${x.c};width:80px;font-size:52px;border-radius:18px">${t}</div><div><b style="font-size:20px">${x.v}</b><p class="tip">This is an estimate from your answers, not a rating.</p></div></div>`}}
+function run(v){sugg.style.display='none';v=v.trim();if(!v)return;const m=matches(v);if(m.length&&score(v,m[0])<=2)show(m[0]);else if(m.length){out.innerHTML=`<div class="result" style="grid-template-columns:1fr"><div><h2>Did you mean…</h2><div class="chips">${m.slice(0,5).map(i=>`<button class="chip" data-i="${i}">${esc(S[i][0])}</button>`).join('')}<button class="chip" data-u="1">No, none of these</button></div></div></div>`;out.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>show(+b.dataset.i));out.querySelector('[data-u]').onclick=()=>unknown(v)}else unknown(v)}
+let sel=-1;
+function renderSugg(){const v=q.value.trim();if(v.length<2){sugg.style.display='none';return}const m=matches(v).slice(0,6);sel=-1;if(!m.length){sugg.style.display='none';return}
+sugg.innerHTML=m.map(i=>`<button type="button" data-i="${i}" role="option"><span>${esc(S[i][0])}</span><span class="mini" style="background:${T[S[i][1]].c}">${S[i][1]}</span></button>`).join('');sugg.style.display='block';
+sugg.querySelectorAll('button').forEach(b=>b.onmousedown=e=>{e.preventDefault();q.value=S[+b.dataset.i][0];sugg.style.display='none';show(+b.dataset.i)})}
+q.addEventListener('input',renderSugg);
+q.addEventListener('keydown',e=>{const bs=[...sugg.querySelectorAll('button')];if(sugg.style.display!=='block'||!bs.length)return;
+if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();sel=(sel+(e.key==='ArrowDown'?1:-1)+bs.length)%bs.length;bs.forEach((b,k)=>b.classList.toggle('on',k===sel))}
+else if(e.key==='Enter'&&sel>=0){e.preventDefault();const i=+bs[sel].dataset.i;q.value=S[i][0];sugg.style.display='none';show(i)}else if(e.key==='Escape')sugg.style.display='none'});
+q.addEventListener('blur',()=>setTimeout(()=>sugg.style.display='none',150));
+document.getElementById('f').addEventListener('submit',e=>{e.preventDefault();run(q.value)});
+const pop=['Bluey','Cocomelon','Paw Patrol','Peppa Pig','Hey Duggee','Ms Rachel','Blippi'];
+document.getElementById('chips').innerHTML=pop.map(n=>`<button class="chip" data-n="${esc(n)}">${esc(n)}</button>`).join('');
+document.querySelectorAll('#chips .chip').forEach(b=>b.onclick=()=>{q.value=b.dataset.n;run(b.dataset.n)});
+document.getElementById('board').innerHTML=Object.keys(T).map(t=>`<div class="trow"><div class="tier" style="background:${T[t].c}">${t}<small>${T[t].n}</small></div><div class="shows">${S.map((s,i)=>s[1]===t?`<button data-i="${i}">${esc(s[0])}</button>`:'').join('')}</div></div>`).join('');
+document.querySelectorAll('#board button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;q.value=S[i][0];show(i);window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
+let last=null;try{last=localStorage.getItem('kst-last')}catch(e){}
+const start=S.findIndex(s=>s[0]===(last||'Bluey'));show(start<0?0:start);
+}
+</script>
+</body>
+</html>
