@@ -1,0 +1,65 @@
+name: Build APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: android-actions/setup-android@v3
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.14.3
+
+      - name: Bundle the web app into the APK
+        run: |
+          mkdir -p android/app/src/main/assets
+          cp index.html android/app/src/main/assets/index.html
+
+      - name: Decode signing key (if secrets are set)
+        env:
+          KS_B64: ${{ secrets.WR_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KS_B64" ]; then
+            echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/watchrank.jks"
+            echo "WR_KEYSTORE=$RUNNER_TEMP/watchrank.jks" >> "$GITHUB_ENV"
+          fi
+
+      - name: Build release APK
+        working-directory: android
+        env:
+          WR_KEYSTORE_PASSWORD: ${{ secrets.WR_KEYSTORE_PASSWORD }}
+          WR_KEY_ALIAS: ${{ secrets.WR_KEY_ALIAS }}
+          WR_KEY_PASSWORD: ${{ secrets.WR_KEYSTORE_PASSWORD }}
+        run: gradle :app:assembleRelease --no-daemon
+
+      - name: Rename APK
+        run: cp android/app/build/outputs/apk/release/app-release.apk WatchRank.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WatchRank-apk
+          path: WatchRank.apk
+
+      - name: Publish to the "latest" release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: Watch Rank (latest build)
+          body: Latest Watch Rank APK, built automatically from main (build ${{ github.run_number }}).
+          files: WatchRank.apk
+          make_latest: true
